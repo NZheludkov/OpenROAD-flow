@@ -6,6 +6,8 @@ rtl_dataset_path=""
 design=""
 output_dir=""
 verbose=0
+gui=0
+threads=1
 
 # Flow params (empty => use PDK defaults)
 CLK_PERIOD=""
@@ -66,6 +68,14 @@ while [[ $# -gt 0 ]]; do
         --help|-h)
             show_help
             exit 0
+            ;;
+        --gui|-g)
+            gui=1
+            shift
+            ;;
+        --threads)
+            threads="$2"
+            shift 2
             ;;
         --clk_period)
             CLK_PERIOD="$2"
@@ -689,7 +699,14 @@ mkdir -p "$run_dir/log/"
 mkdir -p "$run_dir/openroad_metrics/"
 
 #run topo in openroad
+cmd=(openroad)
+cmd+=(-log "$run_dir/log/openroad_logs.txt")
+cmd+=(-metrics "$run_dir/openroad_metrics/openroad_metrics")
 
-openroad -threads 4 ./flow_scripts/run_openroad.tcl -log "$run_dir/log/openroad_logs.txt" -metrics "$run_dir/openroad_metrics/openroad_metrics" -exit
+[[ -n "$threads" ]] && cmd+=(-threads "$threads")
+[[ "$gui" == "1" ]] && cmd+=(-gui)
 
-#exit 0
+cmd+=("./flow_scripts/run_openroad.tcl")
+
+# Запуск
+"${cmd[@]}"
